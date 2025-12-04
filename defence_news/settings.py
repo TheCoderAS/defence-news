@@ -172,12 +172,17 @@ REST_FRAMEWORK = {
 # CORS Configuration
 # Only allow specific origins in production
 if DEBUG:
-    CORS_ALLOWED_ORIGINS = ["*"
+    CORS_ALLOWED_ORIGINS = [
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
     ]
     CORS_ALLOW_CREDENTIALS = True
 else:
     # In production, set specific allowed origins
-    CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',')
+    cors_origins = os.environ.get('CORS_ALLOWED_ORIGINS', '').strip()
+    CORS_ALLOWED_ORIGINS = [origin.strip() for origin in cors_origins.split(',') if origin.strip()] if cors_origins else []
     CORS_ALLOW_CREDENTIALS = True
     CORS_ALLOW_METHODS = ['GET', 'POST', 'OPTIONS']
     CORS_ALLOW_HEADERS = ['Content-Type', 'Authorization']
@@ -258,9 +263,20 @@ LOGGING = {
 }
 
 
-CSRF_TRUSTED_ORIGINS = [
-    "*",
-]
+# CSRF Trusted Origins
+# Must include scheme (http:// or https://)
+if DEBUG:
+    CSRF_TRUSTED_ORIGINS = [
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
+else:
+    # In production, get from environment variable
+    csrf_origins = os.environ.get('CSRF_TRUSTED_ORIGINS', '').strip()
+    CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in csrf_origins.split(',') if origin.strip()] if csrf_origins else []
+
 # Create logs directory if it doesn't exist
 os.makedirs(BASE_DIR / 'logs', exist_ok=True)
 
