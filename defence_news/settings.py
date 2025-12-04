@@ -177,6 +177,7 @@ if DEBUG:
         "http://127.0.0.1:8000",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "https://defence-news.onrender.com"
     ]
     CORS_ALLOW_CREDENTIALS = True
 else:
@@ -271,6 +272,7 @@ if DEBUG:
         "http://127.0.0.1:8000",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "https://defence-news.onrender.com"
     ]
 else:
     # In production, get from environment variable
