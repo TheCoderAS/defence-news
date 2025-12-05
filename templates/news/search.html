@@ -13,10 +13,11 @@
 {% endblock %}
 
 {% block content %}
-<div class="mb-8">
-    <h1 class="text-4xl font-bold mb-4">{% if query %}Search Results{% else %}Search{% endif %}</h1>
-    <form method="get" action="{% url 'search' %}" class="mb-8" role="search">
-        <div class="flex gap-4">
+<!-- Search Header -->
+<div class="mb-6">
+    <h1 class="text-3xl font-bold mb-4">{% if query %}Search Results{% else %}Search{% endif %}</h1>
+    <form method="get" action="{% url 'search' %}" class="mb-4" role="search">
+        <div class="flex gap-3">
             <label for="search-input" class="sr-only">Search articles</label>
             <input type="text" 
                    id="search-input"
@@ -25,8 +26,8 @@
                    placeholder="Search articles..." 
                    class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                    aria-label="Search articles">
-            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                 </svg>
                 <span>Search</span>
@@ -35,80 +36,135 @@
     </form>
 </div>
 
-{% if query %}
-<div class="mb-4">
-    <p class="text-gray-600">Found {{ articles.paginator.count }} result{{ articles.paginator.count|pluralize }} for "{{ query }}"</p>
-</div>
-{% else %}
-<div class="mb-4">
-    <h2 class="text-2xl font-semibold mb-2">Latest Articles</h2>
-    <p class="text-gray-600">Showing 5 latest articles. Enter a search term above to find specific articles.</p>
-</div>
-{% endif %}
-
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-    {% for article in articles %}
-    <article class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow" itemscope itemtype="https://schema.org/NewsArticle">
-        {% if article.image_url %}
-        <img src="{{ article.image_url }}" 
-             alt="{{ article.title }}" 
-             class="w-full h-48 object-cover"
-             loading="lazy"
-             width="400"
-             height="250"
-             itemprop="image">
+<!-- Main Layout with Sidebar -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left: Search Results -->
+    <main class="lg:col-span-9">
+        {% if query %}
+        <div class="mb-4">
+            <p class="text-gray-600">Found {{ articles.paginator.count }} result{{ articles.paginator.count|pluralize }} for "{{ query }}"</p>
+        </div>
+        {% else %}
+        <div class="mb-4">
+            <h2 class="text-xl font-semibold mb-1">Latest Articles</h2>
+            <p class="text-gray-600 text-sm">Showing latest articles. Enter a search term above to find specific articles.</p>
+        </div>
         {% endif %}
-        <div class="p-6">
-            <div class="flex items-center text-sm text-gray-500 mb-2">
-                <span itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
-                    <span itemprop="name">{{ article.source.name }}</span>
-                </span>
-                {% if article.category %}
-                <span class="mx-2">•</span>
-                <a href="{{ article.category.get_absolute_url }}" class="text-blue-600 hover:underline" itemprop="articleSection">{{ article.category.name }}</a>
-                {% endif %}
-                <span class="mx-2">•</span>
-                <time datetime="{{ article.published_at|date:'c' }}" itemprop="datePublished">{{ article.published_at|date:"M d, Y" }}</time>
-            </div>
-            <h3 class="text-xl font-semibold mb-2" itemprop="headline">
-                <a href="{{ article.get_absolute_url }}" class="hover:text-blue-600" itemprop="url">{{ article.title }}</a>
-            </h3>
-            {% if article.summary %}
-            <p class="text-gray-600 line-clamp-3" itemprop="description">{{ article.summary|truncatewords:30 }}</p>
-            {% endif %}
-            <a href="{{ article.get_absolute_url }}" class="mt-4 inline-block text-blue-600 hover:underline">Read more →</a>
-        </div>
-    </article>
-    {% empty %}
-    {% if query %}
-    <p class="col-span-3 text-center text-gray-500">No articles found for "{{ query }}".</p>
-    {% else %}
-    <p class="col-span-3 text-center text-gray-500">Enter a search term to find articles.</p>
-    {% endif %}
-    {% endfor %}
-</div>
 
-<!-- Pagination for search results -->
-{% if query %}
-    {% if articles.has_other_pages %}
-    <nav class="mt-8 flex justify-center" aria-label="Search results pagination">
-        <div class="flex space-x-2">
-            {% if articles.has_previous %}
-            <a href="?q={{ query }}&page={{ articles.previous_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow-md hover:shadow-lg" aria-label="Previous page">Previous</a>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for article in articles %}
+            <article class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow" itemscope itemtype="https://schema.org/NewsArticle">
+                {% if article.image_url %}
+                <img src="{{ article.image_url }}" 
+                     alt="{{ article.title }}" 
+                     class="w-full h-40 object-cover"
+                     loading="lazy"
+                     width="400"
+                     height="200"
+                     itemprop="image">
+                {% endif %}
+                <div class="p-4">
+                    <div class="flex items-center text-xs text-gray-500 mb-2">
+                        <span itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
+                            <span itemprop="name">{{ article.source.name }}</span>
+                        </span>
+                        {% if article.category %}
+                        <span class="mx-1">•</span>
+                        <a href="{{ article.category.get_absolute_url }}" class="text-blue-600 hover:underline" itemprop="articleSection">{{ article.category.name }}</a>
+                        {% endif %}
+                        <span class="mx-1">•</span>
+                        <time datetime="{{ article.published_at|date:'c' }}" itemprop="datePublished">{{ article.published_at|date:"M d, Y" }}</time>
+                    </div>
+                    <h3 class="text-base font-semibold mb-2 line-clamp-2" itemprop="headline">
+                        <a href="{{ article.get_absolute_url }}" class="hover:text-blue-600" itemprop="url">{{ article.title }}</a>
+                    </h3>
+                    {% if article.summary %}
+                    <p class="text-gray-600 text-sm line-clamp-2" itemprop="description">{{ article.summary|truncatewords:20 }}</p>
+                    {% endif %}
+                    <a href="{{ article.get_absolute_url }}" class="mt-2 inline-block text-blue-600 hover:underline text-sm">Read more →</a>
+                </div>
+            </article>
+            {% empty %}
+            {% if query %}
+            <p class="col-span-2 text-center text-gray-500 py-8">No articles found for "{{ query }}".</p>
+            {% else %}
+            <p class="col-span-2 text-center text-gray-500 py-8">Enter a search term to find articles.</p>
             {% endif %}
-            <span class="px-4 py-2 bg-white rounded-lg shadow-md">Page {{ articles.number }} of {{ articles.paginator.num_pages }}</span>
-            {% if articles.has_next %}
-            <a href="?q={{ query }}&page={{ articles.next_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow-md hover:shadow-lg" aria-label="Next page">Next</a>
-            {% endif %}
+            {% endfor %}
         </div>
-    </nav>
-    {% endif %}
-{% else %}
-    <!-- Show "View More" button when no query -->
-    <div class="mt-8 text-center">
-        <a href="{% url 'homepage' %}" class="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium">
-            View More Articles →
-        </a>
-    </div>
-{% endif %}
+
+        <!-- Pagination -->
+        {% if query %}
+            {% if articles.has_other_pages %}
+            <nav class="mt-6 flex justify-center" aria-label="Search results pagination">
+                <div class="flex space-x-2">
+                    {% if articles.has_previous %}
+                    <a href="?q={{ query }}&page={{ articles.previous_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow-sm border hover:shadow-md text-sm" aria-label="Previous page">← Previous</a>
+                    {% endif %}
+                    <span class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm">{{ articles.number }} / {{ articles.paginator.num_pages }}</span>
+                    {% if articles.has_next %}
+                    <a href="?q={{ query }}&page={{ articles.next_page_number }}" class="px-4 py-2 bg-white rounded-lg shadow-sm border hover:shadow-md text-sm" aria-label="Next page">Next →</a>
+                    {% endif %}
+                </div>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="mt-6 text-center">
+                <a href="{% url 'homepage' %}" class="inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
+                    View More Articles →
+                </a>
+            </div>
+        {% endif %}
+    </main>
+
+    <!-- Right Sidebar: Long Banner Ad -->
+    <aside class="lg:col-span-3">
+        <div class="sticky top-4">
+            <!-- Long Advertisement Banner -->
+            <div class="bg-gradient-to-b from-blue-600 via-blue-700 to-blue-800 rounded-lg shadow-sm border border-blue-700 overflow-hidden">
+                <div class="bg-blue-900/50 px-3 py-1 border-b border-blue-700">
+                    <span class="text-[10px] text-blue-200 font-medium uppercase tracking-wider">Advertisement</span>
+                </div>
+                <div class="p-6 flex flex-col items-center justify-center text-center">
+                    <img src="/static/logo-icon.svg" alt="World Defence News" class="w-20 h-20 mb-4 opacity-90" onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22white%22><path d=%22M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5%22/></svg>';">
+                    <h3 class="text-white font-bold text-lg mb-2">World Defence News</h3>
+                    <p class="text-blue-200 text-sm mb-6">Your trusted source for global defence intelligence</p>
+                    
+                    <div class="w-full space-y-4">
+                        <div class="bg-white/10 rounded-lg px-4 py-3">
+                            <p class="text-white text-sm font-medium mb-1">📢 Advertise with us!</p>
+                            <p class="text-blue-200 text-xs">Reach defence professionals worldwide</p>
+                        </div>
+                        
+                        <div class="border-t border-blue-600/50 pt-4">
+                            <p class="text-blue-100 text-xs mb-3">Why advertise here?</p>
+                            <ul class="text-left text-blue-200 text-xs space-y-2">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-green-400">✓</span>
+                                    <span>Targeted audience</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-green-400">✓</span>
+                                    <span>Global reach</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-green-400">✓</span>
+                                    <span>Defence industry focus</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-green-400">✓</span>
+                                    <span>High engagement</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <a href="mailto:ads@worlddefencenews.com" class="block w-full bg-white text-blue-700 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-blue-50 transition-colors text-center">
+                            Contact Us
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
 {% endblock %}

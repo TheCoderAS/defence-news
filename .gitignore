@@ -36,11 +36,9 @@ virtualenv
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
-db.sqlite3-*
 /media
 /staticfiles
-# Note: /static is kept for source static files (logos, etc.)
-# Only ignore collected static files in staticfiles/
+/static
 
 # Environment variables
 .env

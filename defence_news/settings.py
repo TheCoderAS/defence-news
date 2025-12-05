@@ -62,6 +62,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'news.context_processors.categories',
+                'news.context_processors.site_settings',
             ],
         },
     },
@@ -281,4 +282,11 @@ else:
 
 # Create logs directory if it doesn't exist
 os.makedirs(BASE_DIR / 'logs', exist_ok=True)
+
+# Google Analytics Configuration
+# Set your Google Analytics Measurement ID (e.g., 'G-XXXXXXXXXX')
+GOOGLE_ANALYTICS_ID = os.environ.get('GOOGLE_ANALYTICS_ID', '')
+
+# Enable/disable Google Analytics (useful for development)
+GOOGLE_ANALYTICS_ENABLED = os.environ.get('GOOGLE_ANALYTICS_ENABLED', 'False') == 'True' or not DEBUG
 

@@ -2,6 +2,7 @@
 Context processors for news app
 """
 from django.db.models import Count
+from django.conf import settings
 from .models import Category
 
 
@@ -15,5 +16,13 @@ def categories(request):
     
     return {
         'categories': all_categories
+    }
+
+
+def site_settings(request):
+    """Add site-wide settings to context including Google Analytics."""
+    return {
+        'GOOGLE_ANALYTICS_ID': getattr(settings, 'GOOGLE_ANALYTICS_ID', ''),
+        'GOOGLE_ANALYTICS_ENABLED': getattr(settings, 'GOOGLE_ANALYTICS_ENABLED', False),
     }
 

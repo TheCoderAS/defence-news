@@ -87,6 +87,151 @@ class ArticleAdmin(admin.ModelAdmin):
     readonly_fields = ['slug', 'created_at', 'updated_at', 'view_count']
     date_hierarchy = 'published_at'
     prepopulated_fields = {'slug': ('title',)}
+    
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path('delete-by-date/', self.admin_site.admin_view(self.delete_by_date_view), name='news_article_delete_by_date'),
+            path('delete-by-category/', self.admin_site.admin_view(self.delete_by_category_view), name='news_article_delete_by_category'),
+        ]
+        return custom_urls + urls
+    
+    def delete_by_category_view(self, request):
+        """Custom view to delete articles by category."""
+        from django.contrib import messages
+        from .models import Article, Category
+        
+        context = {
+            'title': 'Delete Articles by Category',
+            'opts': self.model._meta,
+            'has_view_permission': self.has_view_permission(request),
+        }
+        
+        # Get all categories with article counts
+        categories = Category.objects.annotate(
+            article_count=Count('articles')
+        ).order_by('name')
+        context['categories'] = categories
+        
+        if request.method == 'POST':
+            category_id = request.POST.get('category_id')
+            confirm = request.POST.get('confirm')
+            
+            if category_id:
+                try:
+                    category = Category.objects.get(id=category_id)
+                    articles_to_delete = Article.objects.filter(category=category)
+                    count = articles_to_delete.count()
+                    
+                    if confirm == 'yes':
+                        # Actually delete the articles
+                        articles_to_delete.delete()
+                        messages.success(request, f'Successfully deleted {count} articles from category "{category.name}".')
+                        context['deleted'] = True
+                        context['deleted_count'] = count
+                        context['deleted_category'] = category.name
+                        # Refresh categories after deletion
+                        categories = Category.objects.annotate(
+                            article_count=Count('articles')
+                        ).order_by('name')
+                        context['categories'] = categories
+                    else:
+                        # Show preview
+                        context['preview'] = True
+                        context['articles_count'] = count
+                        context['selected_category'] = category
+                        # Get breakdown by source
+                        breakdown = articles_to_delete.values('source__name').annotate(
+                            count=Count('id')
+                        ).order_by('-count')[:20]
+                        context['breakdown'] = breakdown
+                        # Get sample articles
+                        context['sample_articles'] = articles_to_delete[:10]
+                        
+                except Category.DoesNotExist:
+                    messages.error(request, 'Category not found.')
+            else:
+                messages.error(request, 'Please select a category.')
+        
+        context['total_articles'] = Article.objects.count()
+        
+        return render(request, 'admin/news/delete_by_category.html', context)
+    
+    def delete_by_date_view(self, request):
+        """Custom view to delete articles by date range."""
+        from django.contrib import messages
+        from datetime import datetime
+        from .models import Article
+        
+        context = {
+            'title': 'Delete Articles by Date',
+            'opts': self.model._meta,
+            'has_view_permission': self.has_view_permission(request),
+        }
+        
+        if request.method == 'POST':
+            date_from = request.POST.get('date_from')
+            date_to = request.POST.get('date_to')
+            confirm = request.POST.get('confirm')
+            
+            if date_from and date_to:
+                try:
+                    from_date = datetime.strptime(date_from, '%Y-%m-%d').date()
+                    to_date = datetime.strptime(date_to, '%Y-%m-%d').date()
+                    
+                    # Get articles in date range
+                    articles_to_delete = Article.objects.filter(
+                        published_at__date__gte=from_date,
+                        published_at__date__lte=to_date
+                    )
+                    count = articles_to_delete.count()
+                    
+                    if confirm == 'yes':
+                        # Actually delete the articles
+                        articles_to_delete.delete()
+                        messages.success(request, f'Successfully deleted {count} articles from {date_from} to {date_to}.')
+                        context['deleted'] = True
+                        context['deleted_count'] = count
+                    else:
+                        # Show preview
+                        context['preview'] = True
+                        context['articles_count'] = count
+                        context['date_from'] = date_from
+                        context['date_to'] = date_to
+                        # Get breakdown by source
+                        from django.db.models import Count
+                        breakdown = articles_to_delete.values('source__name').annotate(
+                            count=Count('id')
+                        ).order_by('-count')[:20]
+                        context['breakdown'] = breakdown
+                        # Get sample articles
+                        context['sample_articles'] = articles_to_delete[:10]
+                        
+                except ValueError as e:
+                    messages.error(request, f'Invalid date format: {e}')
+            else:
+                messages.error(request, 'Please select both start and end dates.')
+        
+        # Get date statistics for reference
+        from django.db.models.functions import TruncDate
+        from django.db.models import Count
+        
+        date_stats = Article.objects.annotate(
+            date=TruncDate('published_at')
+        ).values('date').annotate(
+            count=Count('id')
+        ).order_by('-date')[:30]  # Last 30 unique dates
+        
+        context['date_stats'] = date_stats
+        context['total_articles'] = Article.objects.count()
+        
+        return render(request, 'admin/news/delete_by_date.html', context)
+    
+    def changelist_view(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        extra_context['delete_by_date_url'] = reverse('admin:news_article_delete_by_date')
+        extra_context['delete_by_category_url'] = reverse('admin:news_article_delete_by_category')
+        return super().changelist_view(request, extra_context)
 
 
 @admin.register(ScrapeLog)

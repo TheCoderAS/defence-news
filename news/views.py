@@ -10,27 +10,34 @@ from .models import Article, Category, NewsSource
 
 
 def homepage(request):
-    """Homepage with latest articles."""
-    # Show only 12 articles on homepage
-    articles = Article.objects.select_related('source', 'category').all()[:12]
-    
+    """Homepage with latest articles in 3-column layout."""
     # Total count for "More News" button
     total_articles = Article.objects.count()
     
-    # Featured articles
+    # Left sidebar: Latest news (compact list, no images needed) - 15 articles
+    latest_articles = Article.objects.select_related('source', 'category').order_by('-published_at')[:15]
+    
+    # Middle section: Latest news with images - 12 articles for 3-column grid
+    middle_articles = Article.objects.select_related('source', 'category').order_by('-published_at')[15:27]
+    
+    # Right sidebar: Top/trending news (most viewed) - 15 articles
+    top_articles = Article.objects.select_related('source', 'category').order_by('-view_count', '-published_at')[:15]
+    
+    # Featured articles (for breaking news banner if needed)
     featured = Article.objects.filter(is_featured=True).select_related('source', 'category')[:5]
     
     # Note: 'categories' is provided by context processor, don't override it here
-    # If you need homepage-specific categories (e.g., only with articles), use a different name
     homepage_categories = Category.objects.annotate(
         article_count=Count('articles')
     ).filter(article_count__gt=0).order_by('-article_count')[:10]
     
     context = {
-        'articles': articles,
+        'latest_articles': latest_articles,
+        'middle_articles': middle_articles,
+        'top_articles': top_articles,
         'total_articles': total_articles,
         'featured_articles': featured,
-        'homepage_categories': homepage_categories,  # Use different name to avoid overriding context processor
+        'homepage_categories': homepage_categories,
         'page_title': 'World Defence News - Latest Military & Defense Updates',
         'meta_description': 'Stay updated with the latest world defence news, military updates, and geopolitical developments from trusted sources worldwide.',
     }
@@ -39,7 +46,7 @@ def homepage(request):
 
 
 def article_detail(request, slug):
-    """Article detail page."""
+    """Article detail page with 3-column layout."""
     article = get_object_or_404(Article.objects.select_related('source', 'category'), slug=slug)
     
     # Increment view count
@@ -50,9 +57,17 @@ def article_detail(request, slug):
         category=article.category
     ).exclude(id=article.id).select_related('source', 'category')[:5]
     
+    # Left sidebar: Latest news (compact list) - 15 articles
+    latest_articles = Article.objects.select_related('source', 'category').exclude(id=article.id).order_by('-published_at')[:15]
+    
+    # Right sidebar: Top/trending news (most viewed) - 15 articles
+    top_articles = Article.objects.select_related('source', 'category').exclude(id=article.id).order_by('-view_count', '-published_at')[:15]
+    
     context = {
         'article': article,
         'related_articles': related,
+        'latest_articles': latest_articles,
+        'top_articles': top_articles,
         'page_title': article.title,
         'meta_description': article.summary[:160] if article.summary else '',
         'meta_image': article.image_url if article.image_url else '',
@@ -62,20 +77,28 @@ def article_detail(request, slug):
 
 
 def category_detail(request, slug):
-    """Category page."""
+    """Category page with 3-column layout."""
     category = get_object_or_404(Category, slug=slug)
     
     articles = Article.objects.filter(
         category=category
     ).select_related('source', 'category').order_by('-published_at')
     
-    paginator = Paginator(articles, 20)
+    paginator = Paginator(articles, 12)  # 12 articles for 3-column grid
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
+    
+    # Left sidebar: Latest news (compact list) - 15 articles from all categories
+    latest_articles = Article.objects.select_related('source', 'category').order_by('-published_at')[:15]
+    
+    # Right sidebar: Top/trending news (most viewed) - 15 articles
+    top_articles = Article.objects.select_related('source', 'category').order_by('-view_count', '-published_at')[:15]
     
     context = {
         'category': category,
         'articles': page_obj,
+        'latest_articles': latest_articles,
+        'top_articles': top_articles,
         'page_title': f'{category.name} - World Defence News',
         'meta_description': category.description or f'Latest {category.name} news and updates from world defence sources.',
     }

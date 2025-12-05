@@ -94,81 +94,212 @@
 {% endblock %}
 
 {% block content %}
-<article class="max-w-4xl mx-auto" itemscope itemtype="https://schema.org/NewsArticle">
-    <!-- Article Header -->
-    <header class="mb-8">
-        <div class="flex items-center text-sm text-gray-500 mb-4">
-            {% if article.category %}
-            <a href="{{ article.category.get_absolute_url }}" class="text-blue-600 hover:underline" itemprop="articleSection">{{ article.category.name }}</a>
-            <span class="mx-2">•</span>
-            {% endif %}
-            <span>{{ article.source.name }}</span>
-            <span class="mx-2">•</span>
-            <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"F d, Y" }}</time>
+<!-- Main 3-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    
+    <!-- LEFT SIDEBAR: Latest News (Compact List) -->
+    <aside class="lg:col-span-3 order-2 lg:order-1">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden sticky top-4">
+            <div class="bg-blue-600 px-3 py-2">
+                <h2 class="text-white font-bold text-sm flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    LATEST NEWS
+                </h2>
+            </div>
+            <div class="divide-y divide-gray-100 max-h-[600px] overflow-y-auto">
+                {% for news in latest_articles %}
+                <article class="p-2 hover:bg-gray-50 transition-colors">
+                    <a href="{{ news.get_absolute_url }}" class="block group">
+                        <h3 class="text-xs font-medium text-gray-800 group-hover:text-blue-600 line-clamp-2 leading-tight mb-1">
+                            {{ news.title }}
+                        </h3>
+                        <div class="flex items-center text-[10px] text-gray-500">
+                            <time datetime="{{ news.published_at|date:'c' }}">{{ news.published_at|timesince }} ago</time>
+                            <span class="mx-1">•</span>
+                            <span class="truncate">{{ news.source.name }}</span>
+                        </div>
+                    </a>
+                </article>
+                {% empty %}
+                <div class="p-4 text-center text-gray-500 text-sm">No news available</div>
+                {% endfor %}
+            </div>
+            <div class="bg-gray-50 px-3 py-2 border-t">
+                <a href="{% url 'search' %}" class="text-blue-600 hover:text-blue-800 text-xs font-medium flex items-center justify-center">
+                    View All News
+                    <svg class="ml-1 h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
         </div>
-        <h1 class="text-4xl font-bold mb-4" itemprop="headline">{{ article.title }}</h1>
-        {% if article.summary %}
-        <p class="text-xl text-gray-600" itemprop="description">{{ article.summary }}</p>
-        {% endif %}
-    </header>
+    </aside>
 
-    <!-- Article Image -->
-    {% if article.image_url %}
-    <div class="mb-8">
-        <img src="{{ article.image_url }}" 
-             alt="{{ article.title }}" 
-             class="w-full rounded-lg shadow-lg"
-             loading="lazy"
-             width="1200"
-             height="630"
-             itemprop="image">
-    </div>
-    {% endif %}
-
-    <!-- Article Content -->
-    <div class="prose prose-lg max-w-none mb-8" itemprop="articleBody">
-        {% if article.full_text %}
-        <div class="whitespace-pre-wrap">{{ article.full_text }}</div>
-        {% elif article.summary %}
-        <p>{{ article.summary }}</p>
-        {% endif %}
-    </div>
-
-    <!-- Source Link -->
-    <div class="border-t pt-6 mb-8">
-        <a href="{{ article.source_url }}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">
-            Read original article on {{ article.source.name }} →
-        </a>
-    </div>
-
-    <!-- Related Articles -->
-    {% if related_articles %}
-    <div class="border-t pt-8">
-        <h2 class="text-2xl font-bold mb-6">Related Articles</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {% for related in related_articles %}
-            <article class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-                {% if related.image_url %}
-                <img src="{{ related.image_url }}" 
-                     alt="{{ related.title }}" 
-                     class="w-full h-40 object-cover"
-                     loading="lazy"
-                     width="400"
-                     height="250">
+    <!-- MIDDLE: Article Content -->
+    <main class="lg:col-span-6 order-1 lg:order-2">
+        <article class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden" itemscope itemtype="https://schema.org/NewsArticle">
+            <!-- Article Header -->
+            <div class="p-4 md:p-6">
+                <div class="flex items-center flex-wrap text-sm text-gray-500 mb-3">
+                    {% if article.category %}
+                    <a href="{{ article.category.get_absolute_url }}" class="text-blue-600 hover:underline" itemprop="articleSection">{{ article.category.name }}</a>
+                    <span class="mx-2">•</span>
+                    {% endif %}
+                    <span>{{ article.source.name }}</span>
+                    <span class="mx-2">•</span>
+                    <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"F d, Y" }}</time>
+                    <span class="mx-2">•</span>
+                    <span>{{ article.view_count }} views</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-bold mb-4" itemprop="headline">{{ article.title }}</h1>
+                {% if article.summary %}
+                <p class="text-base md:text-lg text-gray-600 mb-4" itemprop="description">{{ article.summary }}</p>
                 {% endif %}
-                <div class="p-4">
-                    <h3 class="text-lg font-semibold mb-2">
-                        <a href="{{ related.get_absolute_url }}" class="hover:text-blue-600">{{ related.title }}</a>
-                    </h3>
-                    <div class="text-sm text-gray-500">
-                        <time datetime="{{ related.published_at|date:'c' }}">{{ related.published_at|date:"M d, Y" }}</time>
+            </div>
+
+            <!-- Article Image -->
+            {% if article.image_url %}
+            <div class="px-4 md:px-6 mb-4">
+                <img src="{{ article.image_url }}" 
+                     alt="{{ article.title }}" 
+                     class="w-full rounded-lg shadow-md"
+                     loading="lazy"
+                     width="1200"
+                     height="630"
+                     itemprop="image">
+            </div>
+            {% endif %}
+
+            <!-- Article Content -->
+            <div class="px-4 md:px-6 pb-4">
+                <div class="prose prose-sm md:prose max-w-none mb-6" itemprop="articleBody">
+                    {% if article.full_text %}
+                    <div class="whitespace-pre-wrap text-gray-700">{{ article.full_text }}</div>
+                    {% elif article.summary %}
+                    <p class="text-gray-700">{{ article.summary }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Source Link -->
+                <div class="border-t pt-4">
+                    <a href="{{ article.source_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-blue-600 hover:underline text-sm">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                        Read original article on {{ article.source.name }}
+                    </a>
+                </div>
+            </div>
+
+            <!-- Related Articles -->
+            {% if related_articles %}
+            <div class="border-t bg-gray-50 p-4 md:p-6">
+                <h2 class="text-lg font-bold mb-4">Related Articles</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {% for related in related_articles|slice:":3" %}
+                    <article class="bg-white rounded border border-gray-200 overflow-hidden hover:shadow-md transition-shadow group">
+                        {% if related.image_url %}
+                        <div class="aspect-video overflow-hidden">
+                            <img src="{{ related.image_url }}" 
+                                 alt="{{ related.title }}" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                 loading="lazy">
+                        </div>
+                        {% endif %}
+                        <div class="p-3">
+                            <h3 class="text-sm font-semibold mb-1 line-clamp-2">
+                                <a href="{{ related.get_absolute_url }}" class="hover:text-blue-600">{{ related.title }}</a>
+                            </h3>
+                            <div class="text-xs text-gray-500">
+                                <time datetime="{{ related.published_at|date:'c' }}">{{ related.published_at|date:"M d, Y" }}</time>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                    <!-- Advertisement Box -->
+                    <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded border border-blue-700 overflow-hidden flex flex-col">
+                        <div class="aspect-video flex items-center justify-center p-4">
+                            <img src="/static/logo-icon.svg" alt="World Defence News" class="w-16 h-16 opacity-90" onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22white%22><path d=%22M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5%22/></svg>';">
+                        </div>
+                        <div class="p-3 text-center bg-blue-900/30">
+                            <h3 class="text-white font-semibold text-sm mb-1">Advertise Here</h3>
+                            <p class="text-blue-200 text-xs">📢 Reach defence professionals</p>
+                        </div>
                     </div>
                 </div>
-            </article>
-            {% endfor %}
+            </div>
+            {% endif %}
+        </article>
+    </main>
+
+    <!-- RIGHT SIDEBAR: Advertisement + Trending News -->
+    <aside class="lg:col-span-3 order-3">
+        <div class="sticky top-4">
+        <!-- Top Advertisement Section -->
+        <div class="mb-4 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg shadow-sm border border-blue-700 overflow-hidden">
+            <div class="bg-blue-900/50 px-3 py-1 border-b border-blue-700">
+                <span class="text-[10px] text-blue-200 font-medium uppercase tracking-wider">Advertisement</span>
+            </div>
+            <div class="p-6 flex flex-col items-center justify-center text-center">
+                <img src="/static/logo-icon.svg" alt="World Defence News" class="w-20 h-20 mb-4 opacity-90" onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22white%22><path d=%22M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5%22/></svg>';">
+                <h3 class="text-white font-bold text-base mb-2">World Defence News</h3>
+                <p class="text-blue-200 text-xs mb-4">Your trusted source for global defence intelligence</p>
+                <div class="bg-white/10 rounded-lg px-4 py-3 w-full">
+                    <p class="text-white text-xs font-medium mb-1">📢 Advertise with us!</p>
+                    <p class="text-blue-200 text-[10px]">Reach defence professionals worldwide</p>
+                </div>
+            </div>
         </div>
-    </div>
-    {% endif %}
-</article>
+        
+        <!-- Trending News Section -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div class="bg-orange-500 px-3 py-2">
+                <h2 class="text-white font-bold text-sm flex items-center">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                    TRENDING NEWS
+                </h2>
+            </div>
+            <div class="divide-y divide-gray-100 max-h-[400px] overflow-y-auto">
+                {% for news in top_articles %}
+                <article class="p-2 hover:bg-gray-50 transition-colors">
+                    <a href="{{ news.get_absolute_url }}" class="block group">
+                        <div class="flex items-start gap-2">
+                            <span class="flex-shrink-0 w-5 h-5 bg-orange-100 text-orange-600 rounded text-[10px] font-bold flex items-center justify-center">
+                                {{ forloop.counter }}
+                            </span>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-xs font-medium text-gray-800 group-hover:text-orange-600 line-clamp-2 leading-tight mb-1">
+                                    {{ news.title }}
+                                </h3>
+                                <div class="flex items-center text-[10px] text-gray-500">
+                                    <span>{{ news.view_count }} views</span>
+                                    <span class="mx-1">•</span>
+                                    <span class="truncate">{{ news.source.name }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </article>
+                {% empty %}
+                <div class="p-4 text-center text-gray-500 text-sm">No trending news</div>
+                {% endfor %}
+            </div>
+            <div class="bg-gray-50 px-3 py-2 border-t">
+                <a href="{% url 'search' %}" class="text-orange-600 hover:text-orange-800 text-xs font-medium flex items-center justify-center">
+                    View All Trending
+                    <svg class="ml-1 h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+        </div>
+    </aside>
+
+</div>
 {% endblock %}
 
